@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="sr-Latn">
 <head>
 <meta charset="utf-8">
@@ -1195,7 +1195,7 @@ body.solo{background:#050d18;color:#e8f2fb;margin:0}
         <h2 id="vrf-anatomy-title">VRF/VRV sistem. <span class="gradient">Spolja i unutra — rastavljeno.</span></h2>
       </div>
       <div class="chiller-head__side">
-        <p>Dva sistema u jednom prikazu: <strong>Daikin VRV X</strong> (krug A) sa <strong>Emura 3</strong>, <strong>Round Flow</strong> kasetom, FXMQ kanalnom i FVXM podnom jedinicom; i <strong>LG Multi V i</strong> (krug B) sa <strong>Artcool Mirror</strong>, 4-way kasetom, ARNU kanalnom i plafonskom jedinicom. Skrolujte: svaka jedinica se rastavlja — maska, baterija, ventilator i jezgro — a spoljne pokazuju kompresor, elektroniku, uljni separator i cevi. Izaberite 01—06 ili 09 za uvećani presek.</p>
+        <p>Dva sistema u jednom prikazu: <strong>Daikin VRV X</strong> (krug A) sa <strong>Emura 3</strong>, <strong>Round Flow</strong> kasetom, FXMQ kanalnom i FVXM podnom jedinicom; i <strong>LG Multi V i</strong> (krug B) sa <strong>Artcool Mirror</strong>, 4-way kasetom, ARNU kanalnom i plafonskom jedinicom. Skrolujte: svaka jedinica se rastavlja — maska, baterija, ventilator i jezgro — a spoljne pokazuju kompresor, elektroniku, uljni separator i cevi. Izaberite 01—06 ili 09 za uvećani presek. Kada sklonite miš sa prikaza, zoom se vraća na 00 Pregled i svi delovi su opet na izbor.</p>
         <span class="chiller-head__tag"><i aria-hidden="true"></i> 2 spoljne · 8 unutrašnjih · 10 sklopova · 48 slojeva</span>
       </div>
     </header>
@@ -1285,7 +1285,7 @@ body.solo{background:#050d18;color:#e8f2fb;margin:0}
               <figcaption class="sr-only">Fotorealistična 3D ilustracija VRF/VRV sistema: Daikin VRV X i LG Multi V i spoljne jedinice i osam unutrašnjih jedinica — Daikin Emura 3 zidna, Round Flow kasetna, FXMQ kanalna i FVXM podna; LG Artcool Mirror zidna, 4-way kasetna, ARNU kanalna i plafonska. Svi delovi se rastavljaju na 48 slojeva; deset numerisanih sklopova i njihove uloge objašnjeni su u legendi pored ilustracije.</figcaption>
             </figure>
             <div class="chiller-stage__bottom">
-              <p class="chiller-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg><span class="chiller-hint__fine">Skrolujte · pređite mišem · izaberite broj</span><span class="chiller-hint__coarse">Izaberite broj ili dodirnite dugme</span></p>
+              <p class="chiller-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg><span class="chiller-hint__fine">Skrolujte · izaberite deo · sklonite miš za ceo sistem</span><span class="chiller-hint__coarse">Izaberite broj ili dodirnite dugme</span></p>
               <button type="button" class="chiller-toggle" data-chiller-toggle aria-label="Rastavi sistem">
                 <span data-chiller-toggle-label>Rastavi sistem</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -1453,6 +1453,7 @@ body.solo{background:#050d18;color:#e8f2fb;margin:0}
   var pinEls = Array.prototype.slice.call(root.querySelectorAll('.chiller-pin'));
   var itemEls = Array.prototype.slice.call(root.querySelectorAll('.chiller-item'));
   var panelEls = Array.prototype.slice.call(root.querySelectorAll('.chiller-detail__panel'));
+  var consoleEl = root.querySelector('[data-chiller-console]') || root;
   // Delovi bez sloja (npr. uvodni pregled) i dalje mogu biti aktivni preko legende.
   panelEls.forEach(function (el) { var pid = el.getAttribute('data-panel'); if (pid && !parts[pid]) parts[pid] = { layers: [], anchor: null }; });
 
@@ -1687,6 +1688,12 @@ body.solo{background:#050d18;color:#e8f2fb;margin:0}
     syncActive();
   }
 
+  // Kada miš napusti prikaz, fokus-zoom se vraća na ceo sistem (početni sklop),
+  // da korisnik ponovo vidi sve delove i može da izabere drugi.
+  function resetToOverview() {
+    if (parts[INITIAL] && active !== INITIAL) setActive(INITIAL);
+  }
+
   // Hover preko pozornice otvara prikaz dok je miš na njoj.
   // Ako je korisnik upravo kliknuo „Sastavi“, hover se poštuje tek posle izlaska i ponovnog ulaska.
   stage.addEventListener('mouseenter', function () {
@@ -1699,12 +1706,20 @@ body.solo{background:#050d18;color:#e8f2fb;margin:0}
     state.dismissedHover = false;
     update(false);
   });
+  // Miš je napustio celu konzolu (pozornicu i legendu): vrati širi kadar.
+  consoleEl.addEventListener('mouseleave', function () {
+    state.hovering = false;
+    state.dismissedHover = false;
+    resetToOverview();
+    update(false);
+  });
 
   toggleBtn.addEventListener('click', function () {
     var target = getTarget();
     if (target > 0.5) {
       state.manual = false;
       state.dismissedHover = state.hovering;
+      resetToOverview();
     } else {
       state.manual = true;
       state.dismissedHover = false;
